@@ -4,35 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ClaudeWidget is a Windows taskbar widget that shows how many local Claude Code sessions are working, ready (finished a turn you haven't seen, or need you) and idle. Hovering a group expands a flyout card listing the sessions. Rendered with Direct2D via the TaskbarWidget submodule and published as a NativeAOT exe.
+SessionsWidget is a Windows taskbar widget that shows how many local Claude Code sessions are working, ready (finished a turn you haven't seen, or need you) and idle. Hovering a group expands a flyout card listing the sessions. Rendered with Direct2D via the TaskbarWidget submodule and published as a NativeAOT exe.
 
 ## Build Commands
 
 ```bash
 # Build / run (JIT, fast iteration)
 dotnet build -p:Platform=x64
-dotnet run --project src/ClaudeWidget/ClaudeWidget.csproj -p:Platform=x64
-dotnet test src/ClaudeWidget.Tests/ClaudeWidget.Tests.csproj -p:Platform=x64
+dotnet run --project src/SessionsWidget/SessionsWidget.csproj -p:Platform=x64
+dotnet test src/SessionsWidget.Tests/SessionsWidget.Tests.csproj -p:Platform=x64
 
 # Publish the release exe: NativeAOT, single ~2 MB native file
 # (needs the VS "Desktop development with C++" workload; vswhere.exe must be on PATH)
-dotnet publish src/ClaudeWidget/ClaudeWidget.csproj -c Release -r win-x64 -p:Platform=x64 -o publish
+dotnet publish src/SessionsWidget/SessionsWidget.csproj -c Release -r win-x64 -p:Platform=x64 -o publish
 
 # Build against a local taskbar-widget checkout instead of the submodule
-dotnet build src/ClaudeWidget/ClaudeWidget.csproj -p:Platform=x64 -p:TaskbarWidgetDir=../taskbar-widget
+dotnet build src/SessionsWidget/SessionsWidget.csproj -p:Platform=x64 -p:TaskbarWidgetDir=../taskbar-widget
 ```
 
 ## Architecture
 
-- **ClaudeWidget** (`src/ClaudeWidget/`): the widget app, .NET 10 NativeAOT
+- **SessionsWidget** (`src/SessionsWidget/`): the widget app, .NET 10 NativeAOT
 - **TaskbarWidget** (`lib/taskbar-widget/`): git submodule. Direct2D-rendered taskbar widget toolkit with shared, deterministic cross-widget positioning
 
 ```
-src/ClaudeWidget/
-├── Program.cs       # Entry point: ClaudeApp.Start() + Widget.Run()
-├── ClaudeApp.cs     # Widget UI: three groups (icons + counts), flyout cards, menu, refresh scheduling
-├── Sessions.cs      # SessionScanner (file I/O) + SessionLogic (pure parsing/classification, unit-tested)
-└── ClaudeConfig.cs  # config.json: RefreshSeconds, ReadyMinutes, StartWithWindows
+src/SessionsWidget/
+├── Program.cs         # Entry point: SessionsApp.Start() + Widget.Run()
+├── SessionsApp.cs     # Widget UI: three groups (icons + counts), flyout cards, menu, refresh scheduling
+├── Sessions.cs        # SessionScanner (file I/O) + SessionLogic (pure parsing/classification, unit-tested)
+└── SessionsConfig.cs  # config.json: RefreshSeconds, ReadyMinutes, StartWithWindows
 ```
 
 ### Where the data comes from
@@ -45,7 +45,7 @@ src/ClaudeWidget/
 
 ### Data Storage
 
-- Config: `%LOCALAPPDATA%\ClaudeWidget\config.json` (re-read before every scan)
+- Config: `%LOCALAPPDATA%\SessionsWidget\config.json` (re-read before every scan)
 - Logs: `%LOCALAPPDATA%\TaskbarWidget\logs\Claude.log` (set `TASKBARWIDGET_LOG=1` for verbose)
 
 ## Gotchas
@@ -53,6 +53,7 @@ src/ClaudeWidget/
 - **Platform required**: Use `-p:Platform=x64` for all build commands.
 - **Submodule**: Must initialize submodule before building.
 - **NativeAOT**: no reflection-based JSON. Parse with `JsonDocument`/`JsonNode`.
+- **Internal widget id**: `new Widget("Claude", …)` predates the SessionsWidget name (v1 was ClaudeWidget). Keep it: the taskbar order, monitor placement and log file are keyed by it.
 - **Undocumented formats**: the session registry and desktop metadata are internal Claude Code / desktop app files and may change. Parsing is defensive; keep it that way.
 
 ## Releases

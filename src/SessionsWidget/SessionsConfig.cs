@@ -1,14 +1,14 @@
 using TaskbarWidget;
 
-namespace ClaudeWidget;
+namespace SessionsWidget;
 
-/// <summary><c>%LOCALAPPDATA%\ClaudeWidget\config.json</c> (keys are case-insensitive; all optional).</summary>
-public sealed class ClaudeConfig
+/// <summary><c>%LOCALAPPDATA%\SessionsWidget\config.json</c> (keys are case-insensitive; all optional).</summary>
+public sealed class SessionsConfig
 {
     readonly JsonConfig _json;
 
-    public ClaudeConfig(string? path = null) =>
-        _json = new JsonConfig(path ?? Path.Combine(AppKit.DataDir("ClaudeWidget"), "config.json"));
+    public SessionsConfig(string? path = null) =>
+        _json = new JsonConfig(path ?? Path.Combine(AppKit.DataDir("SessionsWidget", previousName: "ClaudeWidget"), "config.json"));
 
     public string FilePath => _json.Path;
     public void Reload() => _json.Reload();

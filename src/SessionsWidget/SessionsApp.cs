@@ -1,15 +1,15 @@
 using TaskbarWidget;
 
-namespace ClaudeWidget;
+namespace SessionsWidget;
 
 /// <summary>
 /// Taskbar layout:  ✻ 2   ✓ 1   ☾ 4
 /// Working (animated spark), ready (finished and waiting for you) and idle sessions. Hovering a group
 /// expands a card listing its sessions and what each one is doing.
 /// </summary>
-public sealed class ClaudeApp
+public sealed class SessionsApp
 {
-    const string AppName = "ClaudeWidget";
+    const string AppName = "SessionsWidget";
     const float IconSize = 16, CardWidth = 300, HeaderH = 22, RowH = 36, MoreH = 18;
     const int MaxRows = 8;
     static readonly Color Coral = Color.Hex("#D97757");
@@ -18,7 +18,7 @@ public sealed class ClaudeApp
     static readonly TextStyle NameStyle = new(12.5f, 600);
     static readonly TextStyle DetailStyle = new(11.5f);
 
-    readonly ClaudeConfig _config = new();
+    readonly SessionsConfig _config = new();
     readonly SessionScanner _scanner = new();
     Widget _widget = null!;
     IReadOnlyList<Session> _sessions = Array.Empty<Session>();
@@ -30,8 +30,11 @@ public sealed class ClaudeApp
 
     public void Start()
     {
+        AppKit.SetStartWithWindows("ClaudeWidget", false); // the name before v2
         AppKit.SetStartWithWindows(AppName, _config.StartWithWindows);
 
+        // "Claude" is the widget's internal id (window class, taskbar order, monitor, log name); it predates
+        // the SessionsWidget name and is kept so an upgrade stays where it was.
         _widget = new Widget("Claude", Build, new WidgetOptions
         {
             Menu = BuildMenu,

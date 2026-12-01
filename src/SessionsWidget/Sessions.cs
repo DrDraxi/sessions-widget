@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-namespace ClaudeWidget;
+namespace SessionsWidget;
 
 public enum SessionState { Working, Ready, Idle }
 

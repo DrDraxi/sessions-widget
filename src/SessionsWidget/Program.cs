@@ -1,13 +1,13 @@
 using TaskbarWidget;
 
-namespace ClaudeWidget;
+namespace SessionsWidget;
 
 public static class Program
 {
     [STAThread]
     public static void Main()
     {
-        new ClaudeApp().Start();
+        new SessionsApp().Start();
         Widget.Run();
     }
 }

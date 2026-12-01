@@ -1,6 +1,6 @@
-using ClaudeWidget;
+using SessionsWidget;
 
-namespace ClaudeWidget.Tests;
+namespace SessionsWidget.Tests;
 
 public class SessionTests
 {
@@ -158,7 +158,7 @@ public class SessionTests
     [Fact]
     public void Scanner_reads_live_sessions_from_a_folder()
     {
-        var root = Directory.CreateTempSubdirectory("claudewidget-test").FullName;
+        var root = Directory.CreateTempSubdirectory("sessionswidget-test").FullName;
         try
         {
             var sessions = Directory.CreateDirectory(Path.Combine(root, ".claude", "sessions")).FullName;

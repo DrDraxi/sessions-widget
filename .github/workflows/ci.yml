@@ -36,17 +36,17 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore ClaudeWidget.sln
+        run: dotnet restore SessionsWidget.sln
 
       - name: Build (Debug)
-        run: dotnet build ClaudeWidget.sln --configuration Debug --no-restore
+        run: dotnet build SessionsWidget.sln --configuration Debug --no-restore
 
       - name: Test
-        run: dotnet test src/ClaudeWidget.Tests/ClaudeWidget.Tests.csproj --configuration Debug --no-restore -p:Platform=x64
+        run: dotnet test src/SessionsWidget.Tests/SessionsWidget.Tests.csproj --configuration Debug --no-restore -p:Platform=x64
 
       - name: Publish NativeAOT exe (Release x64)
         run: |
-          dotnet publish src/ClaudeWidget/ClaudeWidget.csproj `
+          dotnet publish src/SessionsWidget/SessionsWidget.csproj `
             --configuration Release `
             --runtime ${{ env.RID }} `
             -p:Platform=${{ env.PLATFORM }} `
@@ -56,6 +56,6 @@ jobs:
       - name: Upload Portable exe
         uses: actions/upload-artifact@v4
         with:
-          name: ClaudeWidget-portable-${{ env.RID }}
-          path: publish/${{ env.RID }}/ClaudeWidget.exe
+          name: SessionsWidget-portable-${{ env.RID }}
+          path: publish/${{ env.RID }}/SessionsWidget.exe
           retention-days: 3

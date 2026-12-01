@@ -1,4 +1,4 @@
-# ClaudeWidget
+# SessionsWidget
 
 A Windows 11 taskbar widget that shows your local Claude Code sessions at a glance:
 
@@ -12,7 +12,7 @@ Built on [taskbar-widget](https://github.com/DrDraxi/taskbar-widget): Direct2D, 
 
 ## Install
 
-Download `ClaudeWidget-<version>-win-x64.exe` from the releases and run it. It starts with Windows (untick it in the right-click menu).
+Download `SessionsWidget-<version>-win-x64.exe` from the releases and run it. It starts with Windows (untick it in the right-click menu).
 
 ## How it works
 
@@ -28,7 +28,9 @@ Nothing is sent anywhere; it only reads local files.
 
 ## Settings
 
-`%LOCALAPPDATA%\ClaudeWidget\config.json` (right-click → Edit settings…). All keys are optional:
+Upgrading from ClaudeWidget (v1): the settings in `%LOCALAPPDATA%\ClaudeWidget` are copied over on first start.
+
+`%LOCALAPPDATA%\SessionsWidget\config.json` (right-click → Edit settings…). All keys are optional:
 
 | Key | Default | |
 |---|---|---|
@@ -41,8 +43,8 @@ Nothing is sent anywhere; it only reads local files.
 ```bash
 git submodule update --init --recursive
 dotnet build -p:Platform=x64
-dotnet test src/ClaudeWidget.Tests/ClaudeWidget.Tests.csproj -p:Platform=x64
-dotnet publish src/ClaudeWidget/ClaudeWidget.csproj -c Release -r win-x64 -p:Platform=x64 -o publish
+dotnet test src/SessionsWidget.Tests/SessionsWidget.Tests.csproj -p:Platform=x64
+dotnet publish src/SessionsWidget/SessionsWidget.csproj -c Release -r win-x64 -p:Platform=x64 -o publish
 ```
 
 Publishing needs the Visual Studio "Desktop development with C++" workload, with `vswhere.exe` on `PATH`.

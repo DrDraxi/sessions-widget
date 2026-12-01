@@ -5,7 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaudeWidget", "src\ClaudeWidget\ClaudeWidget.csproj", "{9B70001E-9664-4739-97F9-AEC46816CC4C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SessionsWidget", "src\SessionsWidget\SessionsWidget.csproj", "{9B70001E-9664-4739-97F9-AEC46816CC4C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lib", "lib", "{3A8DF596-E814-FECC-DD4B-D8EF8AAC1A0D}"
 EndProject
@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{BE047EE6-660
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskbarWidget", "lib\taskbar-widget\src\TaskbarWidget\TaskbarWidget.csproj", "{B2E157AA-043D-42A8-8D1E-49560549E648}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaudeWidget.Tests", "src\ClaudeWidget.Tests\ClaudeWidget.Tests.csproj", "{65D7BC61-1E6A-4100-ABA7-BB95C13BBC6C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SessionsWidget.Tests", "src\SessionsWidget.Tests\SessionsWidget.Tests.csproj", "{65D7BC61-1E6A-4100-ABA7-BB95C13BBC6C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
