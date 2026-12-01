@@ -2,11 +2,15 @@
 
 A Windows 11 taskbar widget that shows your local Claude Code sessions (and Codex threads) at a glance:
 
+![SessionsWidget on the taskbar](docs/screenshot.png)
+
 - **Working**: an animated spark and how many sessions are busy right now
 - **Ready**: sessions that finished a turn you haven't looked at yet, or that need you (the check ripples for a few seconds when one finishes)
 - **Idle**: everything else that's still open
 
 While Codex has threads open, a second group appears next to it, and both get a small label ("Claude Code" / "Codex"). When Codex isn't running, the widget is a single row again.
+
+![Claude Code and Codex groups side by side](docs/split-view.png)
 
 Hover a group and a card expands with its sessions: the name, what each one is doing (the running tool, e.g. `Bash · Build the library`), what it finished, and for how long.
 
