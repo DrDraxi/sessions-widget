@@ -3,9 +3,10 @@ using TaskbarWidget;
 namespace SessionsWidget;
 
 /// <summary>
-/// Taskbar layout:  ✻ 2   ✓ 1   ☾ 4
-/// Working (animated spark), ready (finished and waiting for you) and idle sessions. Hovering a group
-/// expands a card listing its sessions and what each one is doing.
+/// Taskbar layout:  ✻ 2   ✓ 1   ☾ 4        or, while Codex has threads open:   Claude Code  │ Codex
+///                                                                            ✻ 2  ✓ 1  ☾ 4 │ ✻ 1  ✓ 0  ☾ 0
+/// Working (animated spark), ready (finished and waiting for you) and idle sessions, per coding agent.
+/// Hovering a group expands a card listing its sessions and what each one is doing.
 /// </summary>
 public sealed class SessionsApp
 {
@@ -14,12 +15,15 @@ public sealed class SessionsApp
     const int MaxRows = 8;
     static readonly Color Coral = Color.Hex("#D97757");
     static readonly TextStyle CountStyle = new(13, 600);
+    static readonly TextStyle LabelStyle = new(9.5f, 600);
+    const float LabelH = 12;
     static readonly TextStyle HeaderStyle = new(13, 600);
     static readonly TextStyle NameStyle = new(12.5f, 600);
     static readonly TextStyle DetailStyle = new(11.5f);
 
     readonly SessionsConfig _config = new();
     readonly SessionScanner _scanner = new();
+    readonly CodexScanner _codex = new();
     Widget _widget = null!;
     IReadOnlyList<Session> _sessions = Array.Empty<Session>();
     bool _loaded;
@@ -60,13 +64,20 @@ public sealed class SessionsApp
             _refreshSeconds = _config.RefreshSeconds;
             _refreshTimer = _widget.SetInterval(TimeSpan.FromSeconds(_refreshSeconds), Refresh);
         }
-        _scanner.ReadyWindow = TimeSpan.FromMinutes(_config.ReadyMinutes);
+        _scanner.ReadyWindow = _codex.ReadyWindow = TimeSpan.FromMinutes(_config.ReadyMinutes);
+        bool withCodex = _config.ShowCodex;
 
         ThreadPool.QueueUserWorkItem(_ =>
         {
             List<Session>? result = null;
-            try { result = _scanner.Scan(DateTimeOffset.Now); }
+            var now = DateTimeOffset.Now;
+            try { result = _scanner.Scan(now); }
             catch { /* a file vanished mid-scan or similar: keep the last result, try again next tick */ }
+            if (result != null && withCodex)
+            {
+                try { result.AddRange(_codex.Scan(now)); }
+                catch { /* same for Codex: show the Claude sessions anyway */ }
+            }
 
             _widget.Post(() =>
             {
@@ -89,33 +100,58 @@ public sealed class SessionsApp
         ui.Spacing = 2;
         var theme = ui.Theme;
         var now = DateTimeOffset.Now;
+
+        // Codex gets its own group only while it has threads open, so the usual look stays one compact row.
+        bool split = _sessions.Any(s => s.Source == SessionSource.Codex);
+        AddGroup(ui, SessionSource.Claude, split ? "Claude Code" : null, now, theme);
+        if (split)
+        {
+            ui.Gap(5);
+            ui.Custom(1, 34, (g, _) => g.Line(0.5f, 4, 0.5f, 30, theme.TextTertiary.WithOpacity(0.55f), 1));
+            ui.Gap(5);
+            AddGroup(ui, SessionSource.Codex, "Codex", now, theme);
+        }
+
+        var body = string.Join("\n", new[] { SessionSource.Claude, SessionSource.Codex }
+            .Where(src => src == SessionSource.Claude || split)
+            .Select(src => $"{SourceName(src)}: {Count(src, SessionState.Working)} working · {Count(src, SessionState.Ready)} ready · {Count(src, SessionState.Idle)} idle"));
+        ui.Tooltip("Coding sessions", body);
+        ui.OnClick(Refresh);
+    }
+
+    /// <summary>Working / ready / idle chips for one agent, with an optional small label above them.</summary>
+    void AddGroup(Ui ui, SessionSource source, string? label, DateTimeOffset now, Theme theme)
+    {
+        bool first = true;
         foreach (var state in new[] { SessionState.Working, SessionState.Ready, SessionState.Idle })
         {
-            var group = _sessions.Where(s => s.State == state).ToList();
+            var group = _sessions.Where(s => s.Source == source && s.State == state).ToList();
             int count = group.Count;
             string text = _loaded ? count.ToString() : "·";
             var (tw, th) = ui.MeasureText(text, CountStyle);
             var (zw, _) = ui.MeasureText("0", CountStyle);
-            float w = MathF.Ceiling(6 + IconSize + 5 + MathF.Max(tw, zw) + 7), h = 26;
+            float w = MathF.Ceiling(6 + IconSize + 5 + MathF.Max(tw, zw) + 7), chipH = 26;
+            float top = label != null ? LabelH : 0, h = top + chipH;
+            string? groupLabel = first ? label : null; // drawn by the first chip, spanning the group
+            first = false;
 
             ui.Custom(w, h, (g, st) =>
             {
-                if (st.Hover > 0.001f) g.FillRoundRect(0, 0, w, h, 5, theme.HoverFill.WithOpacity(st.Hover));
-                float cy = h / 2;
+                if (groupLabel != null) g.Text(groupLabel, 6, -1, LabelStyle, theme.TextSecondary);
+                if (st.Hover > 0.001f) g.FillRoundRect(0, top, w, chipH, 5, theme.HoverFill.WithOpacity(st.Hover));
+                float cy = top + chipH / 2;
                 DrawIcon(g, state, 6 + IconSize / 2, cy, count, theme);
                 var color = count > 0 ? theme.Text : theme.TextTertiary;
                 g.Text(text, 6 + IconSize + 5, MathF.Round(cy - th / 2), CountStyle, color);
             })
-            .Flyout(CardWidth, CardHeight(count), g => DrawCard(g, state, group, now, theme))
+            .Flyout(CardWidth, CardHeight(count), g => DrawCard(g, state, source, label != null, group, now, theme))
             .OnClick(Refresh);
         }
-
-        int working = Count(SessionState.Working), ready = Count(SessionState.Ready), idle = Count(SessionState.Idle);
-        ui.Tooltip("Claude sessions", $"{working} working · {ready} ready · {idle} idle");
-        ui.OnClick(Refresh);
     }
 
-    int Count(SessionState s) => _sessions.Count(x => x.State == s);
+    int Count(SessionSource src, SessionState s) => _sessions.Count(x => x.Source == src && x.State == s);
+
+    static string SourceName(SessionSource s) => s == SessionSource.Codex ? "Codex" : "Claude Code";
 
     void DrawIcon(Graphics g, SessionState state, float cx, float cy, int count, Theme theme)
     {
@@ -186,7 +222,7 @@ public sealed class SessionsApp
     static float CardHeight(int count) =>
         count == 0 ? HeaderH + 22 : HeaderH + 4 + Math.Min(count, MaxRows) * RowH + (count > MaxRows ? MoreH : 0);
 
-    void DrawCard(Graphics g, SessionState state, List<Session> group, DateTimeOffset now, Theme theme)
+    void DrawCard(Graphics g, SessionState state, SessionSource source, bool named, List<Session> group, DateTimeOffset now, Theme theme)
     {
         var (title, accent, empty) = state switch
         {
@@ -194,6 +230,7 @@ public sealed class SessionsApp
             SessionState.Ready => ("Ready for you", theme.Success, "Nothing is waiting for you"),
             _ => ("Idle", theme.TextSecondary, "No idle sessions"),
         };
+        if (named) title = $"{SourceName(source)} · {title}"; // split view: say whose sessions these are
 
         DrawIcon(g, state, IconSize / 2, HeaderH / 2 - 1, group.Count, theme);
         var (_, hh) = g.MeasureText(title, HeaderStyle);

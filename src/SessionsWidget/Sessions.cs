@@ -6,10 +6,14 @@ namespace SessionsWidget;
 
 public enum SessionState { Working, Ready, Idle }
 
+/// <summary>Which coding agent a session belongs to.</summary>
+public enum SessionSource { Claude, Codex }
+
 /// <summary>A live Claude Code session as the widget shows it.</summary>
 /// <param name="Detail">What it's doing (working), what it finished (ready), or nothing (idle).</param>
 /// <param name="Since">When it entered its current state (busy since, finished at, idle since).</param>
-public sealed record Session(string Id, int Pid, string Name, SessionState State, string? Detail, DateTimeOffset Since, string? Folder);
+public sealed record Session(string Id, int Pid, string Name, SessionState State, string? Detail, DateTimeOffset Since, string? Folder,
+    SessionSource Source = SessionSource.Claude);
 
 /// <summary>
 /// One <c>~/.claude/sessions/&lt;pid&gt;.json</c>: Claude Code's own registry of live processes,

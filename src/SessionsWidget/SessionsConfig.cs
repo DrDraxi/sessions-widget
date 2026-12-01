@@ -24,6 +24,9 @@ public sealed class SessionsConfig
 
     public bool StartWithWindows => _json.GetBool("StartWithWindows", true);
 
+    /// <summary>Also show open Codex threads (a second group appears while there are any). Default true.</summary>
+    public bool ShowCodex => _json.GetBool("ShowCodex", true);
+
     public void SetStartWithWindows(bool enabled)
     {
         _json.Set("StartWithWindows", enabled);
@@ -36,6 +39,7 @@ public sealed class SessionsConfig
         if (_json.Exists) return;
         _json.Set("RefreshSeconds", RefreshSeconds);
         _json.Set("ReadyMinutes", ReadyMinutes);
+        _json.Set("ShowCodex", ShowCodex);
         _json.Set("StartWithWindows", StartWithWindows);
         _json.Save();
     }

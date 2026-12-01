@@ -1,10 +1,12 @@
 # SessionsWidget
 
-A Windows 11 taskbar widget that shows your local Claude Code sessions at a glance:
+A Windows 11 taskbar widget that shows your local Claude Code sessions (and Codex threads) at a glance:
 
 - **Working**: an animated spark and how many sessions are busy right now
 - **Ready**: sessions that finished a turn you haven't looked at yet, or that need you (the check ripples for a few seconds when one finishes)
 - **Idle**: everything else that's still open
+
+While Codex has threads open, a second group appears next to it, and both get a small label ("Claude Code" / "Codex"). When Codex isn't running, the widget is a single row again.
 
 Hover a group and a card expands with its sessions: the name, what each one is doing (the running tool, e.g. `Bash · Build the library`), what it finished, and for how long.
 
@@ -24,6 +26,8 @@ Every couple of seconds it reads:
 
 Terminal sessions have no desktop metadata, so they count as ready for `ReadyMinutes` after they finish.
 
+Codex (CLI, `codex exec` or the desktop app) keeps no list of open threads, so while a Codex process is running, the widget reads the rollouts written since it started (`~/.codex/sessions/**/rollout-*.jsonl`, or `CODEX_HOME`). A turn that has started without a `task_complete` is working, and an open tool call is what it's doing. Thread names come from `session_index.jsonl`. Codex doesn't record which threads you've looked at, so a finished thread counts as ready for `ReadyMinutes`. Sub-agent threads are left out.
+
 Nothing is sent anywhere; it only reads local files.
 
 ## Settings
@@ -36,6 +40,7 @@ Upgrading from ClaudeWidget (v1): the settings in `%LOCALAPPDATA%\ClaudeWidget` 
 |---|---|---|
 | `RefreshSeconds` | `2` | How often to look, 1–60 |
 | `ReadyMinutes` | `10` | How long a terminal session counts as ready after it finishes |
+| `ShowCodex` | `true` | Show open Codex threads as a second group |
 | `StartWithWindows` | `true` | |
 
 ## Building

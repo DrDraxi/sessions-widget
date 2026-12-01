@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [v2.1.0] - 2026-12-01
+
+### Added
+- Codex threads: while Codex (CLI, `codex exec` or the desktop app) runs, its open threads show up as a second group, working / ready / idle, with their own hover cards (running shell command or edited file, or the first line of the answer)
+- Both groups get a small "Claude Code" / "Codex" label while Codex threads are shown; otherwise the widget is a single row as before
+- `ShowCodex` setting (default `true`)
+
 ## [v2.0.0] - 2026-12-01
 
 ### Changed

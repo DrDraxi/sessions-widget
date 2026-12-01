@@ -32,6 +32,7 @@ src/SessionsWidget/
 ├── Program.cs         # Entry point: SessionsApp.Start() + Widget.Run()
 ├── SessionsApp.cs     # Widget UI: three groups (icons + counts), flyout cards, menu, refresh scheduling
 ├── Sessions.cs        # SessionScanner (file I/O) + SessionLogic (pure parsing/classification, unit-tested)
+├── CodexSessions.cs   # CodexScanner + CodexLogic: open Codex threads from ~/.codex rollouts
 └── SessionsConfig.cs  # config.json: RefreshSeconds, ReadyMinutes, StartWithWindows
 ```
 
@@ -41,6 +42,8 @@ src/SessionsWidget/
 - `%APPDATA%\Claude\claude-code-sessions\**\<hostSessionId>.json`: the desktop app's metadata. `lastTurnEdgeAt > lastFocusedAt` means a finished turn you haven't seen (ready). `postTurnSummary.status_detail` is the one-line summary shown in the card; `needs_action` / `interruptedAwaitingPerson` also mean ready.
 - `~/.claude/projects/<folder>/<sessionId>.jsonl`: transcript. Only the last 1 MB is read, and only for busy sessions, to find the tool call without a result.
 - Terminal sessions have no desktop metadata: they count as ready for `ReadyMinutes` after going idle.
+- Codex (`CodexSessions.cs`): no live registry, so "open" = written since the earliest running `codex` process started. Turns: `event_msg` `task_started` / `task_complete` / `turn_aborted`; tool calls: `response_item` `function_call` / `custom_tool_call` without a matching `*_output` (by `call_id`). Header (first line, `session_meta`) is read once per file to skip `thread_source` ≠ `user` (sub-agents). Names from `~/.codex/session_index.jsonl`. No "seen" signal: ready for `ReadyMinutes` after `task_complete`.
+- The Codex group only appears while there are Codex threads; then both groups get a label (`SessionsApp.AddGroup`).
 - Scans run on the thread pool every `RefreshSeconds` and post the result to the UI thread.
 
 ### Data Storage
